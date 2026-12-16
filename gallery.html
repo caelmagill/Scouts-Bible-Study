@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallery | Scouts Bible Study</title>
+<meta name="description" content="Scouts Bible Study began in the MLB scouting community and exists to connect followers of Jesus throughout Major League Baseball.">
+<meta property="og:title" content="Scouts Bible Study">
+<meta property="og:description" content="Whatever we do, do it all for Him. Connecting followers of Jesus throughout Major League Baseball.">
+<meta property="og:url" content="https://scoutsbiblestudy.com">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,500&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="images/logo.webp" alt="Scouts Bible Study logo">Scouts Bible Study</a>
+    <button class="menu-btn" aria-label="Open menu" onclick="document.querySelector('.links').classList.toggle('open')">&#9776;</button>
+    <ul class="links" onclick="this.classList.remove('open')">
+      <li><a href="index.html#mission">Mission</a></li>
+      <li><a href="index.html#commitments">Commitments</a></li>
+      <li><a href="index.html#testimonies">Testimonies</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="index.html#join">Join</a></li>
+      <li><a href="index.html#give">Give</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-hero">
+  <div class="wrap">
+    <p class="kicker">Gallery</p>
+    <h1>Moments together</h1>
+    <p>Trips taken, meals shared, and relationships strengthened.</p>
+  </div>
+</header>
+
+<section class="gallery-sec">
+  <div class="wrap">
+    <div class="masonry" id="masonry"></div>
+    <div style="text-align:center"><a class="btn btn-navy back-link" href="index.html">&larr; Back to Home</a></div>
+  </div>
+</section>
+
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" aria-label="Close">&times;</button>
+  <button class="lb-btn lb-prev" aria-label="Previous photo">&#8249;</button>
+  <img alt="">
+  <button class="lb-btn lb-next" aria-label="Next photo">&#8250;</button>
+  <div class="lb-count"></div>
+</div>
+
+<!-- ===== CONTACT + FOOTER ===== -->
+<footer id="contact">
+  <div class="wrap">
+    <div class="contact-row">
+      <div>
+        <p class="kicker">Contact</p>
+        <h2>Stay connected.</h2>
+        <p>Questions, prayer requests, or just want to say hello? We’d love to hear from you.</p>
+      </div>
+      <div class="contact-links">
+        <a href="mailto:info@scoutsbiblestudy.com">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          <span><strong>Email</strong>info@scoutsbiblestudy.com</span>
+        </a>
+        <a href="https://www.instagram.com/scoutsbiblestudy/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>
+          <span><strong>Instagram</strong>@scoutsbiblestudy</span>
+        </a>
+        <a href="https://www.linkedin.com/company/scouts-bible-study/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg>
+          <span><strong>LinkedIn</strong>Scouts Bible Study</span>
+        </a>
+      </div>
+    </div>
+    <div class="foot">
+      <div class="foot-brand">
+        <img src="images/logo.webp" alt="">
+        <div><strong>Scouts Bible Study</strong>Whatever we do &mdash; do it all for Him.</div>
+      </div>
+    </div>
+    <div class="copy">
+      <span>&copy; <span id="yr"></span> Scouts Bible Study</span>
+      <span>Scripture quotations are from the ESV&reg; Bible (The Holy Bible, English Standard Version&reg;), &copy; 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   ADD PHOTOS HERE
+   1. Put the photo file in the images/gallery folder.
+   2. Add a line below with its file name and a short description.
+   Photos show in this order (newest at the top works well).
+   ============================================================ */
+const PHOTOS = [
+  { file: "bible-study-firepit.jpg", alt: "Members reading the Bible together around a fire pit" },
+  { file: "beach-spikeball.jpg",     alt: "Members playing Spikeball on the beach" },
+  { file: "group-lunch.jpg",         alt: "A large group of members together at lunch" },
+  { file: "outdoor-dinner.jpg",      alt: "Members at an outdoor dinner at night" },
+  { file: "dinner-selfie.jpg",       alt: "Members taking a selfie at dinner" },
+  { file: "team-dinner.jpg",        alt: "A large group of members at a team dinner" },
+  { file: "summit-hike.jpg",        alt: "Members at the summit of a hike" },
+  { file: "dinner-round-table.jpg", alt: "Members gathered around a dinner table" },
+  { file: "restaurant-group.jpg",   alt: "Members together at a restaurant" },
+  { file: "bay-overlook.jpg",       alt: "Three members at an overlook above the bay" },
+];
+
+document.getElementById('yr').textContent = new Date().getFullYear();
+const grid = document.getElementById('masonry');
+const lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img'), lbCount = lb.querySelector('.lb-count');
+let cur = 0;
+PHOTOS.forEach((p, i) => {
+  const fig = document.createElement('figure');
+  const img = document.createElement('img');
+  img.src = 'images/gallery/' + p.file; img.alt = p.alt; img.loading = 'lazy';
+  fig.appendChild(img); fig.addEventListener('click', () => show(i)); grid.appendChild(fig);
+});
+function show(i) {
+  cur = (i + PHOTOS.length) % PHOTOS.length;
+  lbImg.src = 'images/gallery/' + PHOTOS[cur].file; lbImg.alt = PHOTOS[cur].alt;
+  lbCount.textContent = (cur + 1) + ' / ' + PHOTOS.length; lb.classList.add('open');
+}
+const close = () => lb.classList.remove('open');
+lb.querySelector('.lb-close').onclick = close;
+lb.querySelector('.lb-prev').onclick = e => { e.stopPropagation(); show(cur - 1); };
+lb.querySelector('.lb-next').onclick = e => { e.stopPropagation(); show(cur + 1); };
+lb.addEventListener('click', e => { if (e.target === lb) close(); });
+document.addEventListener('keydown', e => {
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1);
+});
+let sx = null;
+lb.addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive: true });
+lb.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+const navLinks = document.querySelector('.links');
+window.addEventListener('scroll', () => navLinks.classList.remove('open'), { passive: true });
+</script>
+</body>
+</html>
