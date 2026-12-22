@@ -124,3 +124,6 @@ a.btn-sm { text-decoration: none; }
 .photo-btns { display: flex; align-items: center; gap: 16px; }
 .file-btn { cursor: pointer; white-space: nowrap; }
 .admin-box label.file-btn { display: inline-block; color: #fff; font-family: 'Oswald', sans-serif; font-size: .9rem; }
+
+.doc-year { margin: 18px 0 6px; font-size: .8rem; letter-spacing: .08em; color: var(--muted, #5a6275); text-transform: uppercase; }
+.doc-row.is-past { opacity: .7; }
