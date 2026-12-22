@@ -33,7 +33,6 @@
 
 <header class="page-hero portal-hero">
   <div class="wrap">
-    <p class="kicker">Members Only</p>
     <h1>Member Portal</h1>
     <p id="hero-sub">Sign in with the email address on file with Scouts Bible Study.</p>
   </div>
@@ -158,7 +157,7 @@
           <div class="photo-row">
             <div class="avatar avatar-lg" id="pf-avatar" aria-hidden="true"></div>
             <div class="photo-actions">
-              <strong class="photo-label">Headshot</strong>
+              <strong class="photo-label">Headshot *</strong>
               <div class="photo-btns">
                 <label class="btn btn-navy btn-sm file-btn">Upload photo<input type="file" id="pf-photo" accept="image/jpeg,image/png,image/webp,image/heic,image/*" hidden></label>
                 <button type="button" class="link-btn danger" id="pf-photo-remove" hidden>Remove</button>
@@ -172,10 +171,10 @@
             <label>Phone *<input type="tel" id="pf-phone" maxlength="40" autocomplete="tel" required></label>
           </div>
           <div class="row">
-            <label>Title / role<input type="text" id="pf-title" maxlength="120" placeholder="e.g. Area Scout"></label>
-            <label>Organization<input type="text" id="pf-org" maxlength="120" placeholder="e.g. Houston Astros"></label>
+            <label>Title / role *<input type="text" id="pf-title" maxlength="120" placeholder="e.g. Area Scout" required></label>
+            <label>Organization *<input type="text" id="pf-org" maxlength="120" placeholder="e.g. Houston Astros" required></label>
           </div>
-          <label>Home address <span class="muted">(only visible to admins)</span><textarea id="pf-address" rows="2" maxlength="300" autocomplete="street-address" placeholder="Street, city, state, ZIP"></textarea></label>
+          <label>Home address * <span class="muted">(only visible to admins)</span><textarea id="pf-address" rows="2" maxlength="300" autocomplete="street-address" placeholder="Street, city, state, ZIP" required></textarea></label>
           <p class="muted small">Saving your profile adds you to the member directory. It's only visible to signed-in Scouts Bible Study members.</p>
           <button type="submit" class="btn btn-red">Save profile</button>
           <p class="form-status" id="profile-status" role="status" aria-live="polite"></p>
