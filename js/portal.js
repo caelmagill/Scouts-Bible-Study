@@ -12,7 +12,10 @@
     return;
   }
 
-  const sb = window.supabase.createClient(cfg.url, cfg.anonKey, {
+  // Accept a pasted URL with extra paths (e.g. ".../rest/v1/") by keeping only the origin.
+  let projectUrl = cfg.url;
+  try { projectUrl = new URL(cfg.url).origin; } catch { showView("setup"); return; }
+  const sb = window.supabase.createClient(projectUrl, cfg.anonKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
   });
 
@@ -76,6 +79,13 @@
     busy(btn, false);
     if (error && (error.status === 429 || /rate|too many/i.test(error.message))) {
       return status("login-status", "Too many attempts. Please wait a few minutes and try again.", "err");
+    }
+    // "Not a member" comes back as a 4xx sign-up error; treat that like success so
+    // the form never reveals who is a member. Anything else is a real problem.
+    const notMember = error && (error.code === "otp_disabled" || /signups? not allowed/i.test(error.message || ""));
+    if (error && !notMember) {
+      console.error("Sign-in code error:", error);
+      return status("login-status", "We couldn't send a code right now. Please try again in a few minutes, or contact a Scouts Bible Study leader.", "err");
     }
     // Same message whether or not the email is a member, so the form
     // can't be used to discover who belongs to the group.
@@ -191,7 +201,7 @@
     else box.textContent = initials(m.full_name, m.email);
     return box;
   }
-  function isComplete(m) { return !!(m.full_name && m.full_name.trim() && m.phone && m.phone.trim()); }
+  function isComplete(m) { return ["full_name", "phone", "title", "organization"].every((k) => m[k] && m[k].trim()) && !!m.avatar_path; }
 
   // ---------- materials ----------
   async function loadMaterials() {
@@ -318,7 +328,8 @@
       title: $("pf-title").value.trim(), organization: $("pf-org").value.trim(),
       address: $("pf-address").value.trim(),
     };
-    if (!changes.full_name || !changes.phone) return status("profile-status", "Full name and phone are required.", "err");
+    if (!changes.full_name || !changes.phone || !changes.title || !changes.organization || !changes.address) return status("profile-status", "Please fill in every field.", "err");
+    if (!me.avatar_path) return status("profile-status", "Please upload a headshot.", "err");
     const btn = e.submitter || e.target.querySelector("button");
     busy(btn, true, "Saving…");
     const { error } = await sb.from("members").update(changes).eq("id", me.id);
