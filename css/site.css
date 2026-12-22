@@ -227,3 +227,8 @@
   .lb-close { position: absolute; top: 16px; right: 16px; background: none; border: 0; color: #fff; font-size: 2.2rem; cursor: pointer; width: 48px; height: 48px; }
   .lb-count { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: #bfcae0; font-size: .95rem; }
   @media (max-width: 600px) { .masonry { columns: 2; column-gap: 8px; } .masonry figure { margin-bottom: 8px; } .lb-btn { width: 42px; height: 42px; font-size: 1.3rem; } }
+
+  /* Members button in nav */
+  .links a.nav-members { border: 1.5px solid rgba(255,255,255,.5); border-radius: 6px; padding: 6px 14px; color: #fff; }
+  .links a.nav-members:hover { border-color: #fff; background: rgba(255,255,255,.08); }
+  @media (max-width: 880px) { .links a.nav-members { border: 0; padding: 12px 4%; } }

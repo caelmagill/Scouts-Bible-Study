@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Member Portal | Scouts Bible Study</title>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,500&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="images/logo.webp" alt="Scouts Bible Study logo">Scouts Bible Study</a>
+    <button class="menu-btn" aria-label="Open menu" onclick="document.querySelector('.links').classList.toggle('open')">&#9776;</button>
+    <ul class="links" onclick="this.classList.remove('open')">
+      <li><a href="index.html#mission">Mission</a></li>
+      <li><a href="index.html#testimonies">Testimonies</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="index.html#join">Join</a></li>
+      <li><a href="index.html#give">Give</a></li>
+      <li><a href="members.html" class="nav-members" aria-current="page">Members</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-hero portal-hero">
+  <div class="wrap">
+    <p class="kicker">Members Only</p>
+    <h1>Member Portal</h1>
+    <p id="hero-sub">Sign in with the email address on file with Scouts Bible Study.</p>
+  </div>
+</header>
+
+<main class="portal-main">
+
+  <!-- Loading -->
+  <div id="view-loading" class="wrap portal-loading" aria-live="polite">Loading&hellip;</div>
+
+  <!-- Setup notice (only shows before the site is connected to Supabase) -->
+  <div id="view-setup" class="wrap" hidden>
+    <div class="auth-card"><h2>Portal not connected yet</h2><p>Add your Supabase project URL and key to <code>js/config.js</code>.</p></div>
+  </div>
+
+  <!-- ===== SIGN IN ===== -->
+  <section id="view-login" class="wrap" hidden>
+    <div class="auth-card">
+      <form id="email-form" novalidate>
+        <h2>Sign in</h2>
+        <p class="muted">We'll email you a one-time code. No password needed.</p>
+        <label>Email address
+          <input type="email" id="login-email" autocomplete="email" inputmode="email" required>
+        </label>
+        <button type="submit" class="btn btn-red btn-block">Send my code</button>
+      </form>
+
+      <form id="code-form" novalidate hidden>
+        <h2>Check your email</h2>
+        <p class="muted" id="code-sent-msg"></p>
+        <label>Sign-in code
+          <input type="text" id="login-code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]*" maxlength="10" required>
+        </label>
+        <button type="submit" class="btn btn-red btn-block">Sign in</button>
+        <div class="auth-links">
+          <button type="button" class="link-btn" id="resend-code">Send a new code</button>
+          <button type="button" class="link-btn" id="change-email">Use a different email</button>
+        </div>
+      </form>
+
+      <p class="form-status" id="login-status" role="status" aria-live="polite"></p>
+      <p class="auth-foot">Not a member yet? <a href="index.html#join">Request to join</a></p>
+    </div>
+  </section>
+
+  <!-- ===== PORTAL ===== -->
+  <section id="view-portal" hidden>
+    <div class="portal-bar">
+      <div class="wrap portal-bar-inner">
+        <div class="tabs" role="tablist">
+          <button role="tab" class="tab" data-tab="directory" aria-selected="true">Directory</button>
+          <button role="tab" class="tab" data-tab="materials" aria-selected="false">Materials</button>
+          <button role="tab" class="tab" data-tab="profile" aria-selected="false">My Profile</button>
+          <button role="tab" class="tab admin-only" data-tab="admin" aria-selected="false" hidden>Admin</button>
+        </div>
+        <button class="link-btn" id="sign-out">Sign out</button>
+      </div>
+    </div>
+
+    <div class="wrap portal-body">
+
+      <!-- Directory -->
+      <div class="panel" id="panel-directory" role="tabpanel">
+        <div class="panel-head">
+          <h2>Member Directory</h2>
+          <input type="search" id="dir-search" placeholder="Search name, role or organization" aria-label="Search the directory">
+        </div>
+        <p class="nudge" id="dir-nudge" hidden>You're not in the directory yet. <button type="button" class="link-btn" id="nudge-btn">Complete your profile</button> to be listed.</p>
+        <div id="dir-list" class="dir-grid"></div>
+        <p class="empty" id="dir-empty" hidden>No members match your search.</p>
+      </div>
+
+      <!-- Materials -->
+      <div class="panel" id="panel-materials" role="tabpanel" hidden>
+        <div class="panel-head">
+          <h2>Materials</h2>
+          <div class="chips" id="mat-filter" role="group" aria-label="Filter materials">
+            <button type="button" class="chip" data-cat="All" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-cat="Announcements" aria-pressed="false">Announcements</button>
+            <button type="button" class="chip" data-cat="Call Recordings" aria-pressed="false">Call Recordings</button>
+            <button type="button" class="chip" data-cat="Event Flyers" aria-pressed="false">Event Flyers</button>
+            <button type="button" class="chip" data-cat="Other" aria-pressed="false">Other</button>
+          </div>
+        </div>
+
+        <form id="post-form" class="admin-box admin-only" hidden novalidate>
+          <h3>Post to Materials</h3>
+          <div class="row">
+            <label>What are you posting?
+              <select id="post-kind">
+                <option value="note">Announcement (text only)</option>
+                <option value="link">Link (call recording, video, outside page)</option>
+                <option value="file">Upload a file (flyer, PDF, image)</option>
+              </select>
+            </label>
+            <label>Category
+              <select id="post-category">
+                <option>Announcements</option>
+                <option>Call Recordings</option>
+                <option>Event Flyers</option>
+                <option>Other</option>
+              </select>
+            </label>
+          </div>
+          <label>Title *<input type="text" id="post-title" maxlength="150" required></label>
+          <label id="post-body-wrap">Message *<textarea id="post-body" rows="4" maxlength="4000"></textarea></label>
+          <label id="post-url-wrap" hidden>Link * <span class="muted">(must start with https://)</span><input type="url" id="post-url" placeholder="https://"></label>
+          <label id="post-file-wrap" hidden>File * <span class="muted">(25 MB max)</span><input type="file" id="post-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.ppt,.pptx"></label>
+          <button type="submit" class="btn btn-navy">Post</button>
+          <p class="form-status" id="post-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div id="mat-list"></div>
+        <p class="empty" id="mat-empty" hidden>Nothing here yet.</p>
+      </div>
+
+      <!-- Profile -->
+      <div class="panel" id="panel-profile" role="tabpanel" hidden>
+        <div class="panel-head"><h2>My Profile</h2></div>
+        <form id="profile-form" class="admin-box" novalidate>
+          <p class="muted">Signed in as <strong id="profile-email"></strong></p>
+          <div class="photo-row">
+            <div class="avatar avatar-lg" id="pf-avatar" aria-hidden="true"></div>
+            <div class="photo-actions">
+              <strong class="photo-label">Headshot</strong>
+              <div class="photo-btns">
+                <label class="btn btn-navy btn-sm file-btn">Upload photo<input type="file" id="pf-photo" accept="image/jpeg,image/png,image/webp,image/heic,image/*" hidden></label>
+                <button type="button" class="link-btn danger" id="pf-photo-remove" hidden>Remove</button>
+              </div>
+              <span class="muted small">Square photos look best. We'll crop and resize it for you.</span>
+              <p class="form-status" id="photo-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="row">
+            <label>Full name *<input type="text" id="pf-name" maxlength="120" autocomplete="name" required></label>
+            <label>Phone *<input type="tel" id="pf-phone" maxlength="40" autocomplete="tel" required></label>
+          </div>
+          <div class="row">
+            <label>Title / role<input type="text" id="pf-title" maxlength="120" placeholder="e.g. Area Scout"></label>
+            <label>Organization<input type="text" id="pf-org" maxlength="120" placeholder="e.g. Houston Astros"></label>
+          </div>
+          <label>Home address <span class="muted">(only visible to admins)</span><textarea id="pf-address" rows="2" maxlength="300" autocomplete="street-address" placeholder="Street, city, state, ZIP"></textarea></label>
+          <p class="muted small">Saving your profile adds you to the member directory. It's only visible to signed-in Scouts Bible Study members.</p>
+          <button type="submit" class="btn btn-red">Save profile</button>
+          <p class="form-status" id="profile-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <!-- Admin -->
+      <div class="panel admin-only" id="panel-admin" role="tabpanel" hidden>
+        <div class="panel-head"><h2>Manage Members</h2></div>
+
+        <form id="add-form" class="admin-box" novalidate>
+          <h3>Add a member</h3>
+          <p class="muted small">They can sign in right away with this email. Nothing is sent to them automatically, so let them know to visit scoutsbiblestudy.com/members.html.</p>
+          <div class="row">
+            <label>Email *<input type="email" id="add-email" required maxlength="254"></label>
+            <label>Full name<input type="text" id="add-name" maxlength="120"></label>
+          </div>
+          <div class="row">
+            <label>Title / role<input type="text" id="add-title" maxlength="120"></label>
+            <label>Organization<input type="text" id="add-org" maxlength="120"></label>
+          </div>
+          <button type="submit" class="btn btn-red">Add member</button>
+          <p class="form-status" id="add-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="admin-box">
+          <div class="panel-head"><h3 id="member-count">Members</h3>
+            <input type="search" id="admin-search" placeholder="Search members" aria-label="Search members"></div>
+          <div class="table-wrap">
+            <table class="member-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead>
+              <tbody id="admin-rows"></tbody>
+            </table>
+          </div>
+          <p class="form-status" id="admin-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer class="portal-foot">
+  <div class="wrap">&copy; <span id="yr"></span> Scouts Bible Study &middot; <a href="index.html">Back to home</a></div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+        integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
+        crossorigin="anonymous"></script>
+<script src="js/config.js"></script>
+<script src="js/portal.js"></script>
+</body>
+</html>
