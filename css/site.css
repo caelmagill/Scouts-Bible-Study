@@ -142,7 +142,7 @@
   .t-card .who span { color: #9fb0cd; font-size: .92rem; }
 
   .testimonies .center .kicker::after { background: #fff; }
-  .t-grid { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); margin: 0 auto; }
+  .t-grid { grid-template-columns: repeat(2, 1fr); margin: 0 auto; }
   .t-card { padding: 34px 30px; }
   .t-card blockquote { font-size: 1.12rem; }
   .t-card .who span { display: block; line-height: 1.45; margin-top: 2px; }
