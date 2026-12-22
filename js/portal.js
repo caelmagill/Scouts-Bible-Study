@@ -53,6 +53,8 @@
   }
   const initials = (name, email) =>
     ((name || email || "?").trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("") || "?").toUpperCase();
+  // "2026-12-21" -> "Mon, Dec 21, 2026" (read as a calendar day, no time zone shift)
+  const fmtDay = (d) => { const [y, mo, da] = d.split("-").map(Number); return new Date(y, mo - 1, da).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }); };
   const fmtDate = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   async function functionError(error) {
     try { const b = await error.context.json(); return b.error || "Something went wrong"; }
@@ -214,18 +216,55 @@
   const safeHttps = (u) => { try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch { return null; } };
   const KIND_LABEL = { file: "File", link: "Link", note: "Announcement" };
 
+  // Recordings are dated by the call, event flyers by the day of the event.
+  const DATED = { "Call Recordings": "call", "Event Flyers": "event" };
+  const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
+  function orderCategory(cat, items) {
+    const posted = (a, b) => String(b.created_at).localeCompare(String(a.created_at));
+    const dated = items.filter((m) => m.event_date), undated = items.filter((m) => !m.event_date).sort(posted);
+    if (cat === "Call Recordings") {
+      // Newest call first, with year headings once there's more than one year.
+      const list = dated.sort((a, b) => b.event_date.localeCompare(a.event_date) || posted(a, b));
+      const multiYear = new Set(list.map((m) => m.event_date.slice(0, 4))).size > 1;
+      const out = [];
+      list.forEach((m, i) => {
+        const yr = m.event_date.slice(0, 4);
+        if (multiYear && (i === 0 || list[i - 1].event_date.slice(0, 4) !== yr)) out.push({ head: yr });
+        out.push({ m });
+      });
+      return [...out, ...undated.map((m) => ({ m }))];
+    }
+    if (cat === "Event Flyers") {
+      // Upcoming events soonest first, then past events (most recent first).
+      const today = todayStr();
+      const up = dated.filter((m) => m.event_date >= today).sort((a, b) => a.event_date.localeCompare(b.event_date));
+      const past = dated.filter((m) => m.event_date < today).sort((a, b) => b.event_date.localeCompare(a.event_date));
+      return [...up.map((m) => ({ m })), ...undated.map((m) => ({ m })),
+        ...(past.length ? [{ head: "Past events" }] : []), ...past.map((m) => ({ m, past: true }))];
+    }
+    return items.slice().sort(posted).map((m) => ({ m }));
+  }
+
+  function dateText(m, past) {
+    if (m.event_date && DATED[m.category] === "call") return fmtDay(m.event_date);
+    if (m.event_date && DATED[m.category] === "event") return (past ? "" : "Happening ") + fmtDay(m.event_date);
+    return "Posted " + fmtDate(m.created_at);
+  }
+
   function renderMaterials() {
     const shown = mats.filter((m) => matFilter === "All" || m.category === matFilter);
     const cats = CATS.filter((c) => shown.some((m) => m.category === c));
     $("mat-list").replaceChildren(...cats.map((cat) => el("div", { class: "doc-group" },
       el("h3", { class: "doc-cat", text: cat }),
-      ...shown.filter((m) => m.category === cat).map((m) => {
+      ...orderCategory(cat, shown.filter((m) => m.category === cat)).map(({ m, head, past }) => {
+        if (head) return el("h4", { class: "doc-year", text: head });
         const link = m.kind === "link" ? safeHttps(m.url) : null;
-        return el("div", { class: "doc-row" + (m.kind === "note" ? " is-note" : "") },
+        return el("div", { class: "doc-row" + (m.kind === "note" ? " is-note" : "") + (past ? " is-past" : "") },
           el("div", { class: "doc-info" },
             el("strong", { text: m.title }),
             m.body ? el("p", { class: m.kind === "note" ? "note-body" : "", text: m.body }) : null,
-            el("span", { class: "muted small", text: [m.kind === "file" ? m.file_name : KIND_LABEL[m.kind], "Posted " + fmtDate(m.created_at)].join(" · ") }),
+            el("span", { class: "muted small", text: [dateText(m, past), m.kind === "file" ? m.file_name : KIND_LABEL[m.kind]].join(" · ") }),
           ),
           el("div", { class: "doc-actions" },
             m.kind === "file" ? el("button", { class: "btn btn-navy btn-sm", type: "button", text: "Open", onclick: (e) => openFile(m, e.currentTarget) }) : null,
@@ -270,8 +309,12 @@
     const kind = $("post-kind").value;
     $("post-url-wrap").hidden = kind !== "link";
     $("post-file-wrap").hidden = kind !== "file";
+    const dated = DATED[$("post-category").value];
+    $("post-date-wrap").hidden = !dated;
+    $("post-date-label").textContent = dated === "call" ? "Date of the call *" : "Date of the event *";
     $("post-body-wrap").firstChild.textContent = kind === "note" ? "Message * " : "Description (optional) ";
   }
+  $("post-category").addEventListener("change", syncPostForm);
   $("post-kind").addEventListener("change", () => { $("post-category").value = DEFAULT_CAT[$("post-kind").value]; syncPostForm(); });
   syncPostForm();
 
@@ -282,6 +325,12 @@
     const body = $("post-body").value.trim();
     const row = { kind, title, body, category: $("post-category").value, uploaded_by: me.id };
     if (!title) return status("post-status", "Add a title.", "err");
+    const dated = DATED[row.category];
+    if (dated) {
+      const day = $("post-date").value;
+      if (!day) return status("post-status", `Add the date of the ${dated}.`, "err");
+      row.event_date = day;
+    }
     if (kind === "note" && !body) return status("post-status", "Write the announcement.", "err");
     if (kind === "link") {
       row.url = safeHttps($("post-url").value.trim());
