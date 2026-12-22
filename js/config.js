@@ -6,6 +6,6 @@
 // signed-in member can see. NEVER put the "service_role" / "secret" key here.
 
 window.SBS_CONFIG = {
-  url: "https://efwntysgetwjpejwvewp.supabase.co/rest/v1/",
+  url: "https://efwntysgetwjpejwvewp.supabase.co",
   anonKey: "sb_publishable_mNX81bZ2P2gPRk9169ssOw_D6GjtdHA",
 };
